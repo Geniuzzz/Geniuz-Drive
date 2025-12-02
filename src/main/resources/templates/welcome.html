@@ -4,13 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome to File Manager</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f4f9; }
+        .container { text-align: center; padding: 40px; background-color: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+        h1 { color: #333; }
+        p { color: #666; margin-bottom: 25px; }
+        .dashboard-button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .dashboard-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
 </head>
+
 <body>
 <div class="container">
     <h1>Welcome to the File Management System</h1>
     <p>
         Secure Web Dev CA2 By Vk
     </p>
+    <a href="/home" class="dashboard-button">Go to Dashboard</a>
 </div>
 </body>
 </html>
