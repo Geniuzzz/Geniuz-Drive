@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | File Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+
+        /* Main Container for the entire dashboard content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Styling */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            font-size: 24px;
+            color: #333;
+            margin: 0;
+        }
+
+        /* Main Layout: Two-Column Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 3fr; /* 1 part for sidebar, 3 parts for main content */
+            gap: 20px;
+        }
+
+        /* Sidebar/Action Panel */
+        .action-panel {
+            padding: 15px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .action-panel h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        /* Button Styling */
+        button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* File List Panel */
+        .file-list-panel {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .file-list-panel h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        /* File List Structure (CSS Grid) */
+        .list-header, .file-item {
+            display: grid;
+            /* Define 4 columns for File Name, Size, Type, Actions */
+            grid-template-columns: 5fr 1fr 1fr 2fr;
+            gap: 10px;
+            padding: 10px 0;
+            align-items: center;
+        }
+
+        .list-header {
+            font-weight: bold;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 5px;
+        }
+
+        .file-item {
+            border-bottom: 1px dotted #eee;
+        }
+        .file-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* Aligning specific content */
+        .file-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .file-name-col {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .file-item button {
+            width: auto;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 0;
+        }
+        .file-item button:last-child {
+            background-color: #dc3545;
+        }
+        .file-item button:last-child:hover {
+            background-color: #c82333;
+        }
+
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <h1>My Files Dashboard</h1>
+        <div>
+            <span>Welcome, User!</span>
+            <a href="#" style="color: #dc3545;">Logout</a>
+        </div>
+    </header>
+
+    <div class="main-grid">
+
+        <div class="action-panel">
+            <div>
+                <h2>Actions</h2>
+
+                <button>
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    <span>Upload New File</span>
+                </button>
+
+                <p style="font-size: 12px; color: #6c757d; text-align: center; margin-top: 5px;">Max 100MB per file.</p>
+            </div>
+        </div>
+
+        <div class="file-list-panel">
+            <h2>Your Files (6)</h2>
+
+            <div>
+
+                <div class="list-header">
+                    <div>File Name</div>
+                    <div>Size</div>
+                    <div>Type</div>
+                    <div style="text-align: right;">Actions</div>
+                </div>
+
+                <div th:if="${files.isEmpty()}" style="padding: 15px; text-align: center; color: #6c757d;">
+                    You haven't uploaded any files yet. Click the button on the left to get started!
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>
