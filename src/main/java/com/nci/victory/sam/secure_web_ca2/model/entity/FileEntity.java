@@ -33,5 +33,5 @@ public class FileEntity {
     private String type;
 
     @Column(nullable = false)
-    private UserEntity owner;
+    private String ownerId;
 }
