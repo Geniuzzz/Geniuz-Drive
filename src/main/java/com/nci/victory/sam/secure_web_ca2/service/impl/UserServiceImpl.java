@@ -4,9 +4,6 @@ import com.nci.victory.sam.secure_web_ca2.model.dto.UserInfo;
 import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.repository.UserRepository;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
-//import org.springframework.security.core.userdetails.User;
-//import org.springframework.security.core.userdetails.UserDetails;
-//import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -44,15 +41,4 @@ public class UserServiceImpl implements UserService {
                 .isSuspended(userEntity.isSuspended())
                 .build();
     }
-
-//    @Override
-//    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-//        UserEntity user = userRepository
-//                .findByUsernameOrEmail(username, username)
-//                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-//
-//        return User.withUsername(user.getUsername())
-//                .roles(user.getRole().name())
-//                .build();
-//    }
 }
