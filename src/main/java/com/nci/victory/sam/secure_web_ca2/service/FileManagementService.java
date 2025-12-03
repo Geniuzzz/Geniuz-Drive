@@ -8,11 +8,15 @@ import java.util.List;
 
 public interface FileManagementService {
 
-    FileInfo uploadNewFile(Long ownerId, MultipartFile file, String description);
+    Boolean uploadNewFile(Long ownerId, MultipartFile file, String description);
 
     List<FileInfo> listOwnedFiles(Long ownerId);
+
+    List<FileInfo> listAllFiles();
 
     Resource downloadFile(Long userId, String reference);
 
     void deleteFile(Long ownerId, String reference);
+
+    Boolean uploadFile(FileInfo fileInfo);
 }

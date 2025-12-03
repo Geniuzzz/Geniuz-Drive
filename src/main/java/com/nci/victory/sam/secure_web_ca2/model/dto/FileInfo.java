@@ -13,4 +13,5 @@ public class FileInfo {
     Instant dateCreated;
     Long size;
     String type;
+    byte[] fileData;
 }
