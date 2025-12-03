@@ -2,8 +2,14 @@ package com.nci.victory.sam.secure_web_ca2.model.entity;
 
 import com.nci.victory.sam.secure_web_ca2.model.enums.UserRole;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+@NoArgsConstructor
+@Getter
+@Setter
 @Table(name = "users")
 public class UserEntity {
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | File Manager</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to set a pleasant background and default font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+<div class="w-full max-w-md bg-white p-8 md:p-10 rounded-xl shadow-2xl border border-gray-100">
+
+    <header class="mb-8 text-center">
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Welcome Back</h1>
+        <p class="text-gray-500">Sign in to access your files</p>
+    </header>
+
+    <form action="/login" method="POST" class="space-y-6">
+
+        <div>
+            <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username or Email</label>
+            <div class="mt-1">
+                <input id="username" name="username" type="text" required
+                       placeholder="Enter your email or username"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out">
+            </div>
+        </div>
+
+        <div>
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <div class="mt-1">
+                <input id="password" name="password" type="password" required
+                       placeholder="••••••••"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out">
+            </div>
+
+            <div class="mt-2 text-right">
+                <a href="#" class="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                    Forgot Password?
+                </a>
+            </div>
+        </div>
+
+        <div>
+            <button type="submit"
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-md text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                Sign In
+            </button>
+        </div>
+    </form>
+
+    <p class="mt-8 text-center text-sm text-gray-600">
+        Don't have an account?
+        <a href="#" class="font-medium text-blue-600 hover:text-blue-700">
+            Register here
+        </a>
+    </p>
+</div>
+</body>
+</html>
