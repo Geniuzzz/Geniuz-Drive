@@ -42,12 +42,6 @@ public class HomeController {
 
     @PostMapping("/upload")
     public String uploadFile(@RequestParam("file") MultipartFile file, Model model) {
-
-        System.out.println("Uploaded File Name: " + file.getOriginalFilename());
-        System.out.println("Size: " + file.getSize());
-        System.out.println("Type: " + file.getContentType());
-
-
         try {
             FileInfo fileInfo = FileInfo.builder()
                     .reference("ref-" + new SimpleDateFormat("yyMMddHHmmss").format(new Date()))
