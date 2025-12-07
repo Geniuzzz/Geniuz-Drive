@@ -39,11 +39,6 @@ public class FileManagementServiceImpl implements FileManagementService {
     }
 
     @Override
-    public List<FileInfo> listAllFiles() {
-        return fileRepository.findAll().stream().map(this::fromFileEntity).toList();
-    }
-
-    @Override
     public Resource downloadFile(Long userId, String reference) {
         return null;
     }

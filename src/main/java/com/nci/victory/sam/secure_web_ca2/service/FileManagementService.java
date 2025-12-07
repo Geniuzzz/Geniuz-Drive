@@ -11,8 +11,6 @@ public interface FileManagementService {
 
     List<FileInfo> listOwnedFiles(Long ownerId);
 
-    List<FileInfo> listAllFiles();
-
     Resource downloadFile(Long userId, String reference);
 
     void deleteFile(Long ownerId, String reference);

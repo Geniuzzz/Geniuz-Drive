@@ -31,12 +31,15 @@ public class HomeController {
     private List<FileInfo> lists = new ArrayList<>();
 
     @GetMapping("/home")
-    public String welcome(Model model) {
+    public String welcome(
+            @AuthenticationPrincipal
+            UserPrincipal userPrincipal,
+            Model model
+    ) {
 
-        String currentUsername = "Alice";
-        model.addAttribute("username", currentUsername);
+        model.addAttribute("username", userPrincipal.getUsername());
 
-        List<FileInfo> userFiles = fileManagementService.listAllFiles();
+        List<FileInfo> userFiles = fileManagementService.listOwnedFiles(userPrincipal.getUserId());
 
         model.addAttribute("files", userFiles);
         model.addAttribute("fileCount", userFiles.size());
