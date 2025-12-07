@@ -7,10 +7,10 @@ import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.repository.FileRepository;
 import com.nci.victory.sam.secure_web_ca2.repository.UserRepository;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -58,6 +58,11 @@ public class FileManagementServiceImpl implements FileManagementService {
     }
 
     @Override
+    public FileInfo getFileVisibleToUser(Long userId, String fileReference) {
+        return fileRepository.findByReferenceAndOwnerIdOrSharedWith_Id(fileReference, userId, userId).map(this::fromFileEntity).orElse(null);
+    }
+
+    @Override
     public void shareFile(String reference, Long userId, Long targetUserId) {
         Optional<FileEntity> fileOpt = fileRepository.findByReference(reference);
         FileEntity file = fileOpt
@@ -80,15 +85,12 @@ public class FileManagementServiceImpl implements FileManagementService {
     }
 
     @Override
-    public Resource downloadFile(Long userId, String reference) {
-        return null;
-    }
-
-    @Override
     public void deleteFile(Long ownerId, String reference) {
-        fileRepository.deleteById(
-                fileRepository.findByReference(reference).get().getId()
-        );
+        Optional<FileEntity> fileEntity = fileRepository.findByReference(reference);
+
+        if (fileEntity.isPresent() && Objects.equals(fileEntity.get().getOwnerId(), ownerId)) {
+            fileRepository.deleteById(fileEntity.get().getId());
+        }
     }
 
     private FileInfo fromFileEntity(FileEntity fileEntity) {

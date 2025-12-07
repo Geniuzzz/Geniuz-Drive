@@ -5,10 +5,14 @@ import com.nci.victory.sam.secure_web_ca2.model.dto.FileOwner;
 import com.nci.victory.sam.secure_web_ca2.model.dto.UserPrincipal;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -68,8 +72,8 @@ public class HomeController {
 
         try {
             FileInfo file = fileManagementService.getFileByReference(userPrincipal.getUserId(), reference);
-            if (file == null /*check if is file owner and can share*/) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Error: File not found or you do not have permission to share it.");
+            if (file == null) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Error: File not found");
                 return "redirect:/home";
             }
 
@@ -104,7 +108,6 @@ public class HomeController {
 
         return "redirect:/home";
     }
-
 
     @PostMapping("/upload")
     public String uploadFile(
@@ -155,13 +158,34 @@ public class HomeController {
 
     @PostMapping("/files/delete")
     public String deleteFile(
-            @RequestParam("reference") String reference,
-            Model model
+            @AuthenticationPrincipal
+            UserPrincipal userPrincipal,
+            @RequestParam("reference")
+            String fileReference
     ) {
-        System.out.println("Deleting file with reference: " + reference);
-
-        fileManagementService.deleteFile(12345L, reference);
-
+        fileManagementService.deleteFile(userPrincipal.getUserId(), fileReference);
         return "redirect:/home";
     }
+
+    @GetMapping("/files/{reference}")
+    public ResponseEntity<byte[]> downloadFile(
+            @AuthenticationPrincipal
+            UserPrincipal userPrincipal,
+            @PathVariable String reference
+    ) {
+
+        FileInfo fileInfo = fileManagementService.getFileVisibleToUser(
+                userPrincipal.getUserId(),
+                reference
+        );
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentDispositionFormData("attachment", fileInfo.getFileName());
+        headers.setContentType(MediaType.parseMediaType(fileInfo.getType()));
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(fileInfo.getFileData());
+    }
+
 }

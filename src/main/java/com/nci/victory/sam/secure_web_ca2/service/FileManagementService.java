@@ -15,9 +15,9 @@ public interface FileManagementService {
 
     FileInfo getFileByReference(Long ownerId, String fileReference);
 
-    void shareFile(String reference, Long userId, Long targetUserId);
+    FileInfo getFileVisibleToUser(Long userId, String fileReference);
 
-    Resource downloadFile(Long userId, String reference);
+    void shareFile(String reference, Long userId, Long targetUserId);
 
     void deleteFile(Long ownerId, String reference);
 }

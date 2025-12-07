@@ -431,13 +431,19 @@
             return;
         }
 
+        const file = input.files[0];
+
+        if (file.size > 104857600) {
+            return;
+        }
+
         document.getElementById("uploadForm").submit();
     }
 
     function downloadFile(buttonElement) {
         const fileReference = buttonElement.getAttribute('data-ref');
         if (fileReference) {
-            window.location.href = '/api/files/' + fileReference;
+            window.location.href = '/files/' + fileReference;
         }
     }
 
