@@ -27,18 +27,6 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-
-    @Override
-    public UserInfo authenticate(String usernameOrEmail, String password) {
-        Optional<UserEntity> userEntity = userRepository.findByUsernameOrEmail(usernameOrEmail, usernameOrEmail);
-
-        if (userEntity.isPresent() && Objects.equals(userEntity.get().getPasswordHash(), password)) {
-            return toUserInfo(userEntity.get());
-        }
-
-        return null;
-    }
-
     private UserInfo toUserInfo(UserEntity userEntity) {
         return UserInfo.builder()
                 .email(userEntity.getEmail())
@@ -48,19 +36,14 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
-    private UserEntity fromUserInfo(UserInfo userInfo, String passwordHash) {
-        UserEntity entity = new UserEntity();
-        entity.setUsername(userInfo.getUsername());
-        entity.setEmail(userInfo.getEmail());
-        entity.setPasswordHash(passwordHash);
-        entity.setRole(UserRole.USER);
-        entity.setSuspended(false);
-        return entity;
-    }
-
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Optional<UserEntity> userEntity = userRepository.findByUsernameOrEmail(username, username);
+
+        if (userEntity.isEmpty()) {
+            throw new UsernameNotFoundException("User not found with username or email: " + username);
+        }
+
         return userEntity.map(UserPrincipal::new).orElse(null);
     }
 
@@ -85,6 +68,5 @@ public class UserServiceImpl implements UserService {
         entity.setRole(UserRole.USER);
         entity.setSuspended(false);
         return toUserInfo(userRepository.save(entity));
-
     }
 }
