@@ -138,7 +138,12 @@
         <h1>My Files Dashboard</h1>
         <div>
             <span th:text="|Welcome, ${username}!|">Welcome, User!</span>
-            <a href="#" style="color: #dc3545;">Logout</a>
+            <form th:action="@{/logout}" method="POST" class="inline-block">
+                <button type="submit"
+                        class="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg shadow-md hover:bg-red-700 transition duration-150 ease-in-out">
+                    Logout
+                </button>
+            </form>
         </div>
     </header>
 
