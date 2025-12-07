@@ -11,6 +11,7 @@ public class FileInfo {
     String reference;
     String fileName;
     Instant dateCreated;
+    FileOwner owner;
     Long size;
     String type;
     byte[] fileData;

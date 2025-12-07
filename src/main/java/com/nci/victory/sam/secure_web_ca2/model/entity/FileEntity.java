@@ -38,6 +38,9 @@ public class FileEntity {
     @Column(nullable = false)
     private Long ownerId;
 
+    private String ownerUsername;
+    private String ownerEmail;
+
     @Lob
     private byte[] fileData;
 

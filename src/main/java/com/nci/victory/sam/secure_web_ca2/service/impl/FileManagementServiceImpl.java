@@ -1,6 +1,7 @@
 package com.nci.victory.sam.secure_web_ca2.service.impl;
 
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileInfo;
+import com.nci.victory.sam.secure_web_ca2.model.dto.FileOwner;
 import com.nci.victory.sam.secure_web_ca2.model.entity.FileEntity;
 import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.repository.FileRepository;
@@ -8,11 +9,9 @@ import com.nci.victory.sam.secure_web_ca2.repository.UserRepository;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class FileManagementServiceImpl implements FileManagementService {
@@ -37,6 +36,8 @@ public class FileManagementServiceImpl implements FileManagementService {
         fileEntity.setSize(fileInfo.getSize());
         fileEntity.setReference(fileInfo.getReference());
         fileEntity.setOwnerId(ownerId);
+        fileEntity.setOwnerEmail(fileInfo.getOwner().getEmail());
+        fileEntity.setOwnerUsername(fileInfo.getOwner().getUsername());
         fileEntity.setFileData(fileInfo.getFileData());
         return fileRepository.save(fileEntity) != null;
     }
@@ -48,7 +49,7 @@ public class FileManagementServiceImpl implements FileManagementService {
 
     @Override
     public List<FileInfo> listFilesSharedWith(Long userId) {
-        return fileRepository.findVisibleFilesByUserId(userId).stream().map(this::fromFileEntity).toList();
+        return fileRepository.findBySharedWith_Id(userId).stream().map(this::fromFileEntity).toList();
     }
 
     @Override
@@ -96,6 +97,11 @@ public class FileManagementServiceImpl implements FileManagementService {
                 .type(fileEntity.getType())
                 .size(fileEntity.getSize())
                 .reference(fileEntity.getReference())
+                .owner(FileOwner.builder()
+                        .email(fileEntity.getOwnerEmail())
+                        .username(fileEntity.getOwnerUsername())
+                        .build()
+                )
                 .fileData(fileEntity.getFileData())
                 .build();
     }

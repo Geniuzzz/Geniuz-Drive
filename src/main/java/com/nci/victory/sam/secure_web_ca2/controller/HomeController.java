@@ -1,6 +1,7 @@
 package com.nci.victory.sam.secure_web_ca2.controller;
 
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileInfo;
+import com.nci.victory.sam.secure_web_ca2.model.dto.FileOwner;
 import com.nci.victory.sam.secure_web_ca2.model.dto.UserPrincipal;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
@@ -47,8 +48,11 @@ public class HomeController {
         Set<FileInfo> allFiles = new HashSet<>(userFiles);
         allFiles.addAll(filesSharedWithUser);
 
-        model.addAttribute("files", allFiles);
-        model.addAttribute("fileCount", allFiles.size());
+        model.addAttribute("ownedFiles", userFiles);
+        model.addAttribute("ownedFileCount", userFiles.size());
+
+        model.addAttribute("sharedFiles", filesSharedWithUser);
+        model.addAttribute("sharedFileCount", filesSharedWithUser.size());
 
         return "dashboard";
     }
@@ -115,15 +119,22 @@ public class HomeController {
         }
 
         try {
+            FileOwner fileOwner = FileOwner.builder()
+                    .email(userPrincipal.getUsername())
+                    .username(userPrincipal.getUsername())
+                    .username(userPrincipal.getUsername())
+                    .build();
             FileInfo fileInfo = FileInfo.builder()
                     .reference("ref-" + new SimpleDateFormat("yyMMddHHmmss").format(new Date()))
                     .fileName(file.getOriginalFilename())
                     .size(file.getSize())
                     .type(file.getContentType())
                     .fileData(file.getBytes())
+                    .owner(fileOwner)
                     .reference(UUID.randomUUID().toString())
                     .build();
-            boolean isUploaded = fileManagementService.uploadNewFile(userPrincipal.getUserId(), fileInfo, "");
+
+            boolean isUploaded = fileManagementService.uploadNewFile(userPrincipal.getUserId(), fileInfo,"");
 
             if (isUploaded) {
                 redirectAttributes.addFlashAttribute("successMessage",

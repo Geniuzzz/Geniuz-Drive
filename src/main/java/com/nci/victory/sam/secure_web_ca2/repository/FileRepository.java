@@ -23,4 +23,6 @@ public interface FileRepository extends JpaRepository<FileEntity, Long> {
             "OR s.id = :userId"
     )
     List<FileEntity> findVisibleFilesByUserId(@Param("userId") Long userId);
+
+    List<FileEntity> findBySharedWith_Id(Long userId);
 }
