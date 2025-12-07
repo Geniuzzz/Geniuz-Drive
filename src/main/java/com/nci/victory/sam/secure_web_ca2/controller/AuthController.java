@@ -1,27 +1,24 @@
 package com.nci.victory.sam.secure_web_ca2.controller;
 
-import com.nci.victory.sam.secure_web_ca2.model.dto.UserInfo;
+import com.nci.victory.sam.secure_web_ca2.model.dto.RegistrationRequest;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
-import com.nci.victory.sam.secure_web_ca2.utils.Sha256Util;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.util.Optional;
 
 @Controller
 public class AuthController {
 
     private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, PasswordEncoder passwordEncoder) {
         super();
         this.userService = userService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/login")
@@ -29,50 +26,28 @@ public class AuthController {
         return "login";
     }
 
-    @PostMapping("/login")
-    public String processLogin(
-            @RequestParam("username") String username,
-            @RequestParam("password") String password,
-            Model model,
-            HttpServletRequest request
-    ) {
-
-        System.out.println("Attempting login for user: " + username);
-        String passwordHash = Sha256Util.hash(password);
-        UserInfo userInfo = userService.authenticate(username, passwordHash);
-
-        if (userInfo != null) {
-            return "redirect:/home";
-        } else {
-            System.out.println("Login failed: Invalid credentials.");
-            
-            model.addAttribute("error", "Invalid username or password.");
-            
-            return "login";
-        }
-    }
-
     @GetMapping("/register")
-    public String showRegistrationPage() {
+    public String showRegistrationPage(Model model) {
+        model.addAttribute("registrationRequest", new RegistrationRequest());
         return "register";
     }
 
     @PostMapping("/register")
     public String processRegistration(
-            @RequestParam("username") String username,
-            @RequestParam("password") String password,
+            RegistrationRequest request, // Spring automatically binds form fields to the DTO
             RedirectAttributes redirectAttributes,
-            Model model
-    ) {
+            Model model) {
 
-        Optional<UserInfo> newUser = userService.createUser(username, Sha256Util.hash(password));
+        try {
+            userService.registerNewUser(request);
 
-        if (newUser.isPresent()) {
             redirectAttributes.addFlashAttribute("successMessage",
                     "Registration successful! Please log in with your new credentials.");
             return "redirect:/login";
-        } else {
-            model.addAttribute("error", "Registration failed. Username may already be taken.");
+
+        } catch (IllegalStateException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("registrationRequest", request);
             return "register";
         }
     }
