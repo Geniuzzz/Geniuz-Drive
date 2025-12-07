@@ -15,6 +15,7 @@ public class UserPrincipal implements UserDetails {
 
 
     public UserPrincipal(UserEntity userEntity) {
+        userId = userEntity.getId();
         email = userEntity.getEmail();
         username = userEntity.getUsername();
         password = userEntity.getPasswordHash();
@@ -22,11 +23,16 @@ public class UserPrincipal implements UserDetails {
         role = userEntity.getRole();
     }
 
+    Long userId;
     String email;
     String username;
     String password;
     UserRole role;
     boolean isSuspended;
+
+    public Long getUserId() {
+        return userId;
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

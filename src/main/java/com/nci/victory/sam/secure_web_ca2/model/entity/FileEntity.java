@@ -34,7 +34,7 @@ public class FileEntity {
     private String type;
 
     @Column(nullable = false)
-    private String ownerId;
+    private Long ownerId;
 
     @Lob
     private byte[] fileData;

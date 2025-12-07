@@ -22,18 +22,15 @@ public class FileManagementServiceImpl implements FileManagementService {
     }
 
     @Override
-    public Boolean uploadNewFile(Long ownerId, MultipartFile file, String description) {
+    public Boolean uploadNewFile(Long ownerId, FileInfo fileInfo, String description) {
         FileEntity fileEntity = new FileEntity();
-        fileEntity.setFileName(file.getOriginalFilename());
-        fileEntity.setSize(file.getSize());
-        fileEntity.setType(file.getContentType());
-        fileEntity.setReference(UUID.randomUUID().toString());
+        fileEntity.setFileName(fileInfo.getFileName());
+        fileEntity.setType(fileInfo.getType());
+        fileEntity.setSize(fileInfo.getSize());
+        fileEntity.setReference(fileInfo.getReference());
+        fileEntity.setOwnerId(ownerId);
+        fileEntity.setFileData(fileInfo.getFileData());
         return fileRepository.save(fileEntity) != null;
-    }
-
-    @Override
-    public Boolean uploadFile(FileInfo fileInfo) {
-        return fileRepository.save(toFileEntity(fileInfo)) != null;
     }
 
     @Override
@@ -66,17 +63,5 @@ public class FileManagementServiceImpl implements FileManagementService {
                 .reference(fileEntity.getReference())
                 .fileData(fileEntity.getFileData())
                 .build();
-    }
-
-    private FileEntity toFileEntity(FileInfo fileInfo) {
-        FileEntity fileEntity = new FileEntity();
-        fileEntity.setFileName(fileInfo.getFileName());
-        fileEntity.setType(fileInfo.getType());
-        fileEntity.setSize(fileInfo.getSize());
-        fileEntity.setReference(fileInfo.getReference());
-        fileEntity.setReference(UUID.randomUUID().toString());
-        fileEntity.setOwnerId("12345");
-        fileEntity.setFileData(fileInfo.getFileData());
-        return fileEntity;
     }
 }

@@ -1,18 +1,22 @@
 package com.nci.victory.sam.secure_web_ca2.controller;
 
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileInfo;
+import com.nci.victory.sam.secure_web_ca2.model.dto.UserPrincipal;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Controller
 public class HomeController {
@@ -41,7 +45,17 @@ public class HomeController {
     }
 
     @PostMapping("/upload")
-    public String uploadFile(@RequestParam("file") MultipartFile file, Model model) {
+    public String uploadFile(
+            @AuthenticationPrincipal
+            UserPrincipal userPrincipal,
+            @RequestParam("file") MultipartFile file,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (file.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Cannot upload an empty file.");
+            return "redirect:/home";
+        }
+
         try {
             FileInfo fileInfo = FileInfo.builder()
                     .reference("ref-" + new SimpleDateFormat("yyMMddHHmmss").format(new Date()))
@@ -49,11 +63,22 @@ public class HomeController {
                     .size(file.getSize())
                     .type(file.getContentType())
                     .fileData(file.getBytes())
+                    .reference(UUID.randomUUID().toString())
                     .build();
-            fileManagementService.uploadFile(fileInfo);
+            boolean isUploaded = fileManagementService.uploadNewFile(userPrincipal.getUserId(), fileInfo, "");
+
+            if (isUploaded) {
+                redirectAttributes.addFlashAttribute("successMessage",
+                        "File '" + file.getOriginalFilename() + "' uploaded successfully!");
+            } else  {
+                redirectAttributes.addFlashAttribute("errorMessage",
+                        "Failed to upload file");
+            }
 
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println(e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Failed to upload file");
         }
 
         return "redirect:/home";
