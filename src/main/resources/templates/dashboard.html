@@ -282,7 +282,7 @@
                     <div th:each="file : ${ownedFiles}" class="file-item">
                         <div class="file-name-col" th:text="${file.fileName}">File Name</div>
 
-                        <div th:text="${#numbers.formatDecimal(file.size / 1024 / 1024, 1, 1)} + ' MB'">0 MB</div>
+                        <div th:text="${file.getReadableSize()}">0 MB</div>
 
                         <div th:text="${file.type}">Type</div>
 
@@ -355,7 +355,7 @@
                     <div th:each="file : ${sharedFiles}" class="file-item">
                         <div class="file-name-col" th:text="${file.fileName}">Shared File Name</div>
 
-                        <div th:text="${#numbers.formatDecimal(file.size / 1024 / 1024, 1, 1)} + ' MB'">0 MB</div>
+                        <div th:text="${file.getReadableSize()}">0 MB</div>
 
                         <div th:text="${file.type}">Type</div>
 
@@ -363,7 +363,6 @@
 
                         <div class="file-actions">
 
-                            <!-- Download Button (Only action allowed for shared files) -->
                             <button class="icon-btn"
                                     th:attr="data-ref=${file.reference}"
                                     onclick="downloadFile(this)"
@@ -374,7 +373,6 @@
                                     <path d="M4 20h16M12 3v14m0 0l-5-5m5 5l5-5"></path>
                                 </svg>
                             </button>
-                            <!-- SHARE and DELETE buttons removed for shared files -->
                         </div>
                     </div>
 

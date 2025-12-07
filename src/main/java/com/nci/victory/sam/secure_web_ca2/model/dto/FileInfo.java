@@ -15,4 +15,19 @@ public class FileInfo {
     Long size;
     String type;
     byte[] fileData;
+
+    public String getReadableSize() {
+        String unit = "B";
+        Long num = size;
+
+        if (size > 1024 * 1024) {
+            num = size/(1024 * 1024);
+            unit = "MB";
+        } else if (size > 1024) {
+            num = size/1024;
+            unit = "KB";
+        }
+
+        return "" + num + " " + unit;
+    }
 }
