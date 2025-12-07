@@ -2,23 +2,31 @@ package com.nci.victory.sam.secure_web_ca2.service.impl;
 
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileInfo;
 import com.nci.victory.sam.secure_web_ca2.model.entity.FileEntity;
+import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.repository.FileRepository;
+import com.nci.victory.sam.secure_web_ca2.repository.UserRepository;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class FileManagementServiceImpl implements FileManagementService {
 
     private final FileRepository fileRepository;
+    private final UserRepository userRepository;
 
-    public FileManagementServiceImpl(FileRepository fileRepository) {
+    public FileManagementServiceImpl(
+            FileRepository fileRepository,
+            UserRepository userRepository
+    ) {
         super();
         this.fileRepository = fileRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -36,6 +44,38 @@ public class FileManagementServiceImpl implements FileManagementService {
     @Override
     public List<FileInfo> listOwnedFiles(Long ownerId) {
         return fileRepository.findAllByOwnerId(ownerId).stream().map(this::fromFileEntity).toList();
+    }
+
+    @Override
+    public List<FileInfo> listFilesSharedWith(Long userId) {
+        return fileRepository.findVisibleFilesByUserId(userId).stream().map(this::fromFileEntity).toList();
+    }
+
+    @Override
+    public FileInfo getFileByReference(Long ownerId, String fileReference) {
+        return fileRepository.findByReferenceAndOwnerId(fileReference, ownerId).map(this::fromFileEntity).orElse(null);
+    }
+
+    @Override
+    public void shareFile(String reference, Long userId, Long targetUserId) {
+        Optional<FileEntity> fileOpt = fileRepository.findByReference(reference);
+        FileEntity file = fileOpt
+                .orElseThrow(() -> new IllegalArgumentException("File not found with reference: " + reference));
+
+        if (!file.getOwnerId().equals(userId)) {
+            throw new SecurityException("Sharer (User ID: " + userId + ") does not own this file.");
+        }
+
+        Optional<UserEntity> shareeOpt = userRepository.findById(targetUserId);
+        UserEntity sharee = shareeOpt.orElseThrow(() -> new IllegalArgumentException("Target user not found with ID: " + targetUserId));
+
+        if (file.getSharedWith().contains(sharee)) {
+            return;
+        }
+
+        file.getSharedWith().add(sharee);
+
+        fileRepository.save(file);
     }
 
     @Override

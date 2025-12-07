@@ -3,6 +3,7 @@ package com.nci.victory.sam.secure_web_ca2.controller;
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileInfo;
 import com.nci.victory.sam.secure_web_ca2.model.dto.UserPrincipal;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
+import com.nci.victory.sam.secure_web_ca2.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,22 +14,24 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Objects;
 import java.util.UUID;
 
 @Controller
 public class HomeController {
 
     private final FileManagementService fileManagementService;
+    private final UserService userService;
 
-    public HomeController(FileManagementService fileManagementService) {
+    public HomeController(FileManagementService fileManagementService, UserService userService) {
         super();
         this.fileManagementService = fileManagementService;
+        this.userService = userService;
     }
-
-    private List<FileInfo> lists = new ArrayList<>();
 
     @GetMapping("/home")
     public String welcome(
@@ -40,12 +43,64 @@ public class HomeController {
         model.addAttribute("username", userPrincipal.getUsername());
 
         List<FileInfo> userFiles = fileManagementService.listOwnedFiles(userPrincipal.getUserId());
+        List<FileInfo> filesSharedWithUser = fileManagementService.listFilesSharedWith(userPrincipal.getUserId());
+        Set<FileInfo> allFiles = new HashSet<>(userFiles);
+        allFiles.addAll(filesSharedWithUser);
 
-        model.addAttribute("files", userFiles);
-        model.addAttribute("fileCount", userFiles.size());
+        model.addAttribute("files", allFiles);
+        model.addAttribute("fileCount", allFiles.size());
 
         return "dashboard";
     }
+
+    @PostMapping("/share")
+    public String shareFile(
+            @RequestParam("fileId") String reference,
+            @RequestParam("sharedUsername") String sharedUsername,
+            @AuthenticationPrincipal
+            UserPrincipal userPrincipal,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try {
+            FileInfo file = fileManagementService.getFileByReference(userPrincipal.getUserId(), reference);
+            if (file == null /*check if is file owner and can share*/) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Error: File not found or you do not have permission to share it.");
+                return "redirect:/home";
+            }
+
+            UserPrincipal targetUserDetails = (UserPrincipal) userService.loadUserByUsername(sharedUsername);
+
+            if (targetUserDetails == null) {
+                redirectAttributes.addFlashAttribute("errorMessage",
+                        "Error: User '" + sharedUsername + "' not found. Please check the spelling."
+                );
+                return "redirect:/home";
+            }
+
+            if (Objects.equals(targetUserDetails.getUsername(), userPrincipal.getUsername())) {
+                redirectAttributes.addFlashAttribute("errorMessage",
+                        "Error: You cannot share a file with yourself."
+                );
+                return "redirect:/home";
+            }
+
+            fileManagementService.shareFile(reference, userPrincipal.getUserId(), targetUserDetails.getUserId());
+
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "File '" + file.getFileName() + "' shared successfully with " + sharedUsername + "."
+            );
+
+        } catch (Exception e) {
+            System.err.println("Sharing failed: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "An error occurred while attempting to share the file: " + e.getMessage()
+            );
+        }
+
+        return "redirect:/home";
+    }
+
 
     @PostMapping("/upload")
     public String uploadFile(

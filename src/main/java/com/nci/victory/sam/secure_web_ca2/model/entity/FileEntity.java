@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @NoArgsConstructor
@@ -38,4 +40,12 @@ public class FileEntity {
 
     @Lob
     private byte[] fileData;
+
+    @ManyToMany
+    @JoinTable(
+            name = "file_shared_with",
+            joinColumns = @JoinColumn(name = "file_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<UserEntity> sharedWith = new HashSet<>();
 }

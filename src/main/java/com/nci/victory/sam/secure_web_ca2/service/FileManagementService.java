@@ -11,6 +11,12 @@ public interface FileManagementService {
 
     List<FileInfo> listOwnedFiles(Long ownerId);
 
+    List<FileInfo> listFilesSharedWith(Long userId);
+
+    FileInfo getFileByReference(Long ownerId, String fileReference);
+
+    void shareFile(String reference, Long userId, Long targetUserId);
+
     Resource downloadFile(Long userId, String reference);
 
     void deleteFile(Long ownerId, String reference);
