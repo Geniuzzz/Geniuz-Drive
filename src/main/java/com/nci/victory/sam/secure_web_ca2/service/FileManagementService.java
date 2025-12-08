@@ -1,7 +1,7 @@
 package com.nci.victory.sam.secure_web_ca2.service;
 
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileInfo;
-import org.springframework.core.io.Resource;
+import com.nci.victory.sam.secure_web_ca2.model.dto.UserInfo;
 
 import java.util.List;
 
@@ -19,5 +19,9 @@ public interface FileManagementService {
 
     void shareFile(String reference, Long userId, Long targetUserId);
 
+    void unShareFile(String reference, Long userId, Long targetUserId);
+
     void deleteFile(Long ownerId, String reference);
+
+    List<UserInfo> getSharedUsersByReference(String fileReference);
 }

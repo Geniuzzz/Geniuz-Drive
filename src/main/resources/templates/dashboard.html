@@ -279,8 +279,9 @@
                         <div style="text-align: right;">Actions</div>
                     </div>
 
-                    <div th:each="file : ${ownedFiles}" class="file-item">
-                        <div class="file-name-col" th:text="${file.fileName}">File Name</div>
+                    <div th:each="file : ${ownedFiles}"
+                         class="file-item">
+                        <div class="file-name-col" th:text="${file.fileName}"  th:attr="data-ref=${file.reference}" onclick="viewFileDetails(this)">File Name</div>
 
                         <div th:text="${file.getReadableSize()}">0 MB</div>
 
@@ -460,6 +461,13 @@
 
             document.getElementById('fileIdInput').value = '';
             document.getElementById('sharedUsername').value = '';
+        }
+    }
+
+    function viewFileDetails(rowElement) {
+        const fileReference = rowElement.getAttribute('data-ref');
+        if (fileReference) {
+            window.location.href = '/file-details?reference=' + fileReference;
         }
     }
 </script>

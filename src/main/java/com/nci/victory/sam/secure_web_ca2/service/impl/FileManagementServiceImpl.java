@@ -2,6 +2,7 @@ package com.nci.victory.sam.secure_web_ca2.service.impl;
 
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileInfo;
 import com.nci.victory.sam.secure_web_ca2.model.dto.FileOwner;
+import com.nci.victory.sam.secure_web_ca2.model.dto.UserInfo;
 import com.nci.victory.sam.secure_web_ca2.model.entity.FileEntity;
 import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.repository.FileRepository;
@@ -85,12 +86,39 @@ public class FileManagementServiceImpl implements FileManagementService {
     }
 
     @Override
+    public void unShareFile(String reference, Long userId, Long targetUserId) {
+        Optional<FileEntity> fileOpt = fileRepository.findByReference(reference);
+        FileEntity file = fileOpt
+                .orElseThrow(() -> new IllegalArgumentException("File not found with reference: " + reference));
+
+        if (!file.getOwnerId().equals(userId)) {
+            throw new SecurityException("Sharer (User ID: " + userId + ") does not own this file.");
+        }
+
+        Optional<UserEntity> shareeOpt = userRepository.findById(targetUserId);
+        UserEntity sharee = shareeOpt.orElseThrow(() -> new IllegalArgumentException("Target user not found with ID: " + targetUserId));
+
+        if (!file.getSharedWith().contains(sharee)) {
+            return;
+        }
+
+        file.getSharedWith().remove(sharee);
+
+        fileRepository.save(file);
+    }
+
+    @Override
     public void deleteFile(Long ownerId, String reference) {
         Optional<FileEntity> fileEntity = fileRepository.findByReference(reference);
 
         if (fileEntity.isPresent() && Objects.equals(fileEntity.get().getOwnerId(), ownerId)) {
             fileRepository.deleteById(fileEntity.get().getId());
         }
+    }
+
+    @Override
+    public List<UserInfo> getSharedUsersByReference(String fileReference) {
+        return fileRepository.findSharedUsersByReference(fileReference).stream().map(this::toUserInfo).toList();
     }
 
     private FileInfo fromFileEntity(FileEntity fileEntity) {
@@ -105,6 +133,15 @@ public class FileManagementServiceImpl implements FileManagementService {
                         .build()
                 )
                 .fileData(fileEntity.getFileData())
+                .build();
+    }
+
+    private UserInfo toUserInfo(UserEntity userEntity) {
+        return UserInfo.builder()
+                .email(userEntity.getEmail())
+                .username(userEntity.getUsername())
+                .role(userEntity.getRole())
+                .isSuspended(userEntity.isSuspended())
                 .build();
     }
 }
