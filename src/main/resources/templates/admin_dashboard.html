@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | User Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: #333;
+            margin: 0;
+        }
+
+        .list-panel {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .list-section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .user-list {
+            margin-top: 10px;
+        }
+
+        .list-header, .user-item {
+            display: grid;
+            gap: 15px;
+            padding: 12px 0;
+            align-items: center;
+            /* Columns: Username, Email, Status, Actions */
+            grid-template-columns: 2fr 3fr 1.5fr 2fr;
+        }
+
+        .list-header {
+            font-weight: bold;
+            border-bottom: 2px solid #007bff;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .user-item {
+            border-bottom: 1px dotted #eee;
+        }
+
+        .user-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-suspended {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-form {
+            display: inline-block;
+        }
+
+        .action-button {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 14px;
+            margin: 0;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .suspend-btn {
+            background-color: #ffc107; /* Yellow for suspension */
+            color: #333;
+            border: none;
+        }
+        .suspend-btn:hover {
+            background-color: #e0a800;
+        }
+
+        .unsuspend-btn {
+            background-color: #28a745; /* Green for activation */
+            color: white;
+            border: none;
+        }
+        .unsuspend-btn:hover {
+            background-color: #1e7e34;
+        }
+
+        .back-btn {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 8px 15px;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            width: auto;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        .back-btn:hover {
+            background-color: #e9ecef;
+        }
+
+        @media (max-width: 768px) {
+            .list-header, .user-item {
+                grid-template-columns: 2fr 1fr 1.5fr; /* Collapse Email column */
+            }
+            .list-header div:nth-child(2), .user-item div:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Admin Control Panel</h1>
+        <form th:action="@{/logout}" method="POST" class="inline-block">
+            <button type="submit"
+                    class="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg shadow-md hover:bg-red-700 transition duration-150 ease-in-out">
+                Logout
+            </button>
+        </form>
+    </header>
+
+    <div class="list-panel">
+        <h2 class="list-section-title">Registered Users</h2>
+
+        <div th:if="${statusMessage}" th:class="|status-message ${statusType}|" style="margin-bottom: 20px;">
+            <p th:text="${statusMessage}"></p>
+        </div>
+
+        <div class="user-list">
+            <div class="list-header">
+                <div>Username</div>
+                <div>Email</div>
+                <div>Status</div>
+                <div style="text-align: right;">Action</div>
+            </div>
+
+            <div th:each="user : ${userList}" class="user-item">
+
+                <div th:text="${user.username}">alice</div>
+                <div th:text="${user.email}">alice@example.com</div>
+
+                <div th:if="${user.isSuspended}" class="status-badge status-suspended">Suspended</div>
+                <div th:unless="${user.suspended}" class="status-badge status-active">Active</div>
+
+                <div style="text-align: right;">
+                    <form th:if="${!user.isSuspended}" th:action="@{/admin/suspend}" method="post" class="action-form">
+                        <input type="hidden" name="username" th:value="${user.username}" />
+                        <input type="hidden" name="email" th:value="${user.email}" />
+                        <button type="submit" class="action-button suspend-btn"
+                                th:attr="onclick=|return confirm('Are you sure you want to suspend user ${user.username}?');|">
+                            Suspend
+                        </button>
+                    </form>
+
+                    <form th:if="${user.suspended}" th:action="@{/admin/unsuspend}" method="post" class="action-form">
+                        <input type="hidden" name="username" th:value="${user.username}" />
+                        <input type="hidden" name="email" th:value="${user.email}" />
+                        <button type="submit" class="action-button unsuspend-btn"
+                                th:attr="onclick=|return confirm('Are you sure you want to unsuspend user ${user.username}?');|">
+                            Unsuspend
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <div th:if="${#lists.isEmpty(userList)}"
+                 style="padding: 15px; text-align: center; color: #6c757d; border-top: 1px dotted #eee;">
+                No registered users found.
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

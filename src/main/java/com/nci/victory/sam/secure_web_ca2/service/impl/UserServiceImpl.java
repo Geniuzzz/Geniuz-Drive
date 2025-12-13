@@ -7,12 +7,13 @@ import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.model.enums.UserRole;
 import com.nci.victory.sam.secure_web_ca2.repository.UserRepository;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Objects;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -44,6 +45,10 @@ public class UserServiceImpl implements UserService {
             throw new UsernameNotFoundException("User not found with username or email: " + username);
         }
 
+        if (userEntity.get().isSuspended()) {
+            throw new SecurityException("User is suspended. Contact admin");
+        }
+
         return userEntity.map(UserPrincipal::new).orElse(null);
     }
 
@@ -68,5 +73,23 @@ public class UserServiceImpl implements UserService {
         entity.setRole(UserRole.USER);
         entity.setSuspended(false);
         return toUserInfo(userRepository.save(entity));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    public List<UserInfo> findAllUsers() {
+        return userRepository.getAllUsersByRole(UserRole.USER).stream().map(this::toUserInfo).toList();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    public boolean updateSuspensionStatus(String username, boolean isSuspended) {
+        UserEntity userEntity = userRepository.findByUsernameOrEmail(username, username).get();
+        userEntity.setSuspended(isSuspended);
+        UserEntity updated = userRepository.save(userEntity);
+        if (updated != null) {
+            return updated.isSuspended() == isSuspended;
+        }
+        return false;
     }
 }
