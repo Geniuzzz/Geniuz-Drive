@@ -248,7 +248,11 @@
                 <h2>Actions</h2>
 
                 <form id="uploadForm" th:action="@{/upload}" method="post" enctype="multipart/form-data">
-                    <input type="file" id="fileUploadInput" name="file">
+                    <input
+                            type="file" id="fileUploadInput"
+                            name="file"
+                            accept="image/jpeg, image/png, .zip, .pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, audio/mpeg, audio/mp3, video/mp4"
+                    >
                 </form>
 
                 <button onclick="triggerUpload()">
@@ -262,7 +266,7 @@
 
 
                 <p style="font-size: 12px; color: #6c757d; text-align: center; margin-top: 5px;">
-                    Max 100MB per file.
+                    Supports jpg, png, pdf, doc, mp4,mp3,zip file. Max 100MB.
                 </p>
             </div>
         </div>

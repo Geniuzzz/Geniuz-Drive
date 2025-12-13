@@ -19,18 +19,23 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @Controller
 public class HomeController {
 
     private final FileManagementService fileManagementService;
     private final UserService userService;
+
+    private static List<String> SUPPORTED_MIME_TYPES = Arrays.asList(
+            "application/pdf",
+            "application/zip",
+            "image/png",
+            "image/jpg",
+            "audio/mp3",
+            "video/mp4",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
 
     public HomeController(FileManagementService fileManagementService, UserService userService) {
         super();
@@ -118,6 +123,11 @@ public class HomeController {
     ) {
         if (file.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Cannot upload an empty file.");
+            return "redirect:/home";
+        }
+
+        if (file.getContentType() == null || !SUPPORTED_MIME_TYPES.contains(file.getContentType())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Unsupported file types.");
             return "redirect:/home";
         }
 

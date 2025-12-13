@@ -8,6 +8,7 @@ import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.repository.FileRepository;
 import com.nci.victory.sam.secure_web_ca2.repository.UserRepository;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class FileManagementServiceImpl implements FileManagementService {
         this.userRepository = userRepository;
     }
 
+    @PreAuthorize("principal.userId == #ownerId")
     @Override
     public Boolean uploadNewFile(Long ownerId, FileInfo fileInfo, String description) {
         FileEntity fileEntity = new FileEntity();
@@ -43,6 +45,7 @@ public class FileManagementServiceImpl implements FileManagementService {
         return fileRepository.save(fileEntity) != null;
     }
 
+    @PreAuthorize("principal.userId == #ownerId")
     @Override
     public List<FileInfo> listOwnedFiles(Long ownerId) {
         return fileRepository.findAllByOwnerId(ownerId).stream().map(this::fromFileEntity).toList();
@@ -85,6 +88,7 @@ public class FileManagementServiceImpl implements FileManagementService {
         fileRepository.save(file);
     }
 
+    @PreAuthorize("principal.userId == #userId")
     @Override
     public void unShareFile(String reference, Long userId, Long targetUserId) {
         Optional<FileEntity> fileOpt = fileRepository.findByReference(reference);
@@ -107,6 +111,7 @@ public class FileManagementServiceImpl implements FileManagementService {
         fileRepository.save(file);
     }
 
+    @PreAuthorize("principal.userId == #ownerId")
     @Override
     public void deleteFile(Long ownerId, String reference) {
         Optional<FileEntity> fileEntity = fileRepository.findByReference(reference);
