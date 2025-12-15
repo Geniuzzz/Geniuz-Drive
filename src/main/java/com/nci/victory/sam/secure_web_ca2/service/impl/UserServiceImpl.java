@@ -7,6 +7,7 @@ import com.nci.victory.sam.secure_web_ca2.model.entity.UserEntity;
 import com.nci.victory.sam.secure_web_ca2.model.enums.UserRole;
 import com.nci.victory.sam.secure_web_ca2.repository.UserRepository;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
+import com.nci.victory.sam.secure_web_ca2.utils.ValidationUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -55,6 +56,16 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserInfo registerNewUser(RegistrationRequest request) throws IllegalStateException {
         String username = request.getUsername();
+
+        if (!ValidationUtils.isValidEmail(username)
+                && !ValidationUtils.isValidUsername(username)
+        ) {
+            throw new IllegalArgumentException("Invalid username or email");
+        }
+
+        if (!ValidationUtils.isValidPassword(request.getPassword())) {
+            throw new IllegalArgumentException("Invalid password");
+        }
 
         if (userRepository.findByUsernameOrEmail(username, username).isPresent()) {
             throw new IllegalStateException("Username is already taken: " + username);

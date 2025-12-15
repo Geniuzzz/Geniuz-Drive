@@ -73,7 +73,7 @@ public class FileManagementServiceImpl implements FileManagementService {
                 .orElseThrow(() -> new IllegalArgumentException("File not found with reference: " + reference));
 
         if (!file.getOwnerId().equals(userId)) {
-            throw new SecurityException("Sharer (User ID: " + userId + ") does not own this file.");
+            throw new SecurityException("Sharer does not own this file.");
         }
 
         Optional<UserEntity> shareeOpt = userRepository.findById(targetUserId);
@@ -96,7 +96,7 @@ public class FileManagementServiceImpl implements FileManagementService {
                 .orElseThrow(() -> new IllegalArgumentException("File not found with reference: " + reference));
 
         if (!file.getOwnerId().equals(userId)) {
-            throw new SecurityException("Sharer (User ID: " + userId + ") does not own this file.");
+            throw new SecurityException("Sharer does not own this file.");
         }
 
         Optional<UserEntity> shareeOpt = userRepository.findById(targetUserId);

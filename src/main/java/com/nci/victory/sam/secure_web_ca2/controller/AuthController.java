@@ -2,6 +2,7 @@ package com.nci.victory.sam.secure_web_ca2.controller;
 
 import com.nci.victory.sam.secure_web_ca2.model.dto.RegistrationRequest;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
+import com.nci.victory.sam.secure_web_ca2.utils.ValidationUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,11 +35,23 @@ public class AuthController {
 
     @PostMapping("/register")
     public String processRegistration(
-            RegistrationRequest request, // Spring automatically binds form fields to the DTO
+            RegistrationRequest request,
             RedirectAttributes redirectAttributes,
             Model model) {
 
         try {
+
+            if (
+                    !ValidationUtils.isValidEmail(request.getUsername())
+                            && !ValidationUtils.isValidUsername(request.getUsername())
+            ) {
+                throw new IllegalArgumentException("Invalid username or email");
+            }
+
+            if (!ValidationUtils.isValidPassword(request.getPassword())) {
+                throw new IllegalArgumentException("Invalid password");
+            }
+
             userService.registerNewUser(request);
 
             redirectAttributes.addFlashAttribute("successMessage",

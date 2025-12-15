@@ -5,6 +5,7 @@ import com.nci.victory.sam.secure_web_ca2.model.dto.FileOwner;
 import com.nci.victory.sam.secure_web_ca2.model.dto.UserPrincipal;
 import com.nci.victory.sam.secure_web_ca2.service.FileManagementService;
 import com.nci.victory.sam.secure_web_ca2.service.UserService;
+import com.nci.victory.sam.secure_web_ca2.utils.ValidationUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class HomeController {
     private final FileManagementService fileManagementService;
     private final UserService userService;
 
-    private static List<String> SUPPORTED_MIME_TYPES = Arrays.asList(
+    public static final List<String> SUPPORTED_MIME_TYPES = Arrays.asList(
             "application/pdf",
             "application/zip",
             "image/png",
@@ -76,6 +77,11 @@ public class HomeController {
     ) {
 
         try {
+
+            if (!ValidationUtils.isValidUsername(sharedUsername) && !ValidationUtils.isValidEmail(sharedUsername)) {
+                throw new IllegalArgumentException("Invalid Username or email");
+            }
+
             FileInfo file = fileManagementService.getFileByReference(userPrincipal.getUserId(), reference);
             if (file == null) {
                 redirectAttributes.addFlashAttribute("errorMessage", "Error: File not found");
@@ -98,7 +104,7 @@ public class HomeController {
                 return "redirect:/home";
             }
 
-            fileManagementService.shareFile(reference, userPrincipal.getUserId(), targetUserDetails.getUserId());
+            fileManagementService.shareFile("c63d785e-2fdf-44fb-86c1-8c5e6b9d3af5", userPrincipal.getUserId(), targetUserDetails.getUserId());
 
             redirectAttributes.addFlashAttribute("successMessage",
                     "File '" + file.getFileName() + "' shared successfully with " + sharedUsername + "."
@@ -123,6 +129,11 @@ public class HomeController {
     ) {
         if (file.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Cannot upload an empty file.");
+            return "redirect:/home";
+        }
+
+        if (file.getSize() > 100 * 1024 * 1024) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Cannot upload file larger than 100MB.");
             return "redirect:/home";
         }
 
