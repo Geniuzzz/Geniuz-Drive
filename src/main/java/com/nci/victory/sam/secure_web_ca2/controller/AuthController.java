@@ -49,7 +49,7 @@ public class AuthController {
             }
 
             if (!ValidationUtils.isValidPassword(request.getPassword())) {
-                throw new IllegalArgumentException("Invalid password");
+                throw new IllegalArgumentException("Invalid password. Password must contain letters, numbers and characters");
             }
 
             userService.registerNewUser(request);
@@ -58,7 +58,7 @@ public class AuthController {
                     "Registration successful! Please log in with your new credentials.");
             return "redirect:/login";
 
-        } catch (IllegalStateException e) {
+        } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("registrationRequest", request);
             return "register";

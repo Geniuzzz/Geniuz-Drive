@@ -9,6 +9,8 @@ public interface FileManagementService {
 
     Boolean uploadNewFile(Long ownerId, FileInfo fileInfo, String description);
 
+    List<FileInfo> listAllFiles();
+
     List<FileInfo> listOwnedFiles(Long ownerId);
 
     List<FileInfo> listFilesSharedWith(Long userId);

@@ -18,10 +18,14 @@
 
     <header class="mb-8 text-center">
         <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Create Your Account</h1>
-        <p class="text-gray-500">Join the file manager community</p>
+        <p class="text-gray-500">Manage your files securely</p>
 
         <div id="errorMessage" class="hidden mt-4 p-2 text-sm text-red-700 bg-red-100 rounded-lg"></div>
         <div id="successMessage" class="hidden mt-4 p-2 text-sm text-green-700 bg-green-100 rounded-lg"></div>
+
+        <div th:if="${param.error}" class="mb-4 p-3 text-sm text-red-700 bg-red-100 rounded-lg">
+            Registration failed
+        </div>
 
     </header>
 

@@ -45,6 +45,11 @@ public class FileManagementServiceImpl implements FileManagementService {
         return fileRepository.save(fileEntity) != null;
     }
 
+    @Override
+    public List<FileInfo> listAllFiles() {
+        return fileRepository.findAll().stream().map(this::fromFileEntity).toList();
+    }
+
     @PreAuthorize("principal.userId == #ownerId")
     @Override
     public List<FileInfo> listOwnedFiles(Long ownerId) {
@@ -100,7 +105,7 @@ public class FileManagementServiceImpl implements FileManagementService {
         }
 
         Optional<UserEntity> shareeOpt = userRepository.findById(targetUserId);
-        UserEntity sharee = shareeOpt.orElseThrow(() -> new IllegalArgumentException("Target user not found with ID: " + targetUserId));
+        UserEntity sharee = shareeOpt.orElseThrow(() -> new IllegalArgumentException("Target user not found with ID"));
 
         if (!file.getSharedWith().contains(sharee)) {
             return;
@@ -118,6 +123,8 @@ public class FileManagementServiceImpl implements FileManagementService {
 
         if (fileEntity.isPresent() && Objects.equals(fileEntity.get().getOwnerId(), ownerId)) {
             fileRepository.deleteById(fileEntity.get().getId());
+        } else {
+            throw new SecurityException("File not owned by you");
         }
     }
 

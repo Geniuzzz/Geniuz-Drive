@@ -55,8 +55,6 @@ public class HomeController {
 
         List<FileInfo> userFiles = fileManagementService.listOwnedFiles(userPrincipal.getUserId());
         List<FileInfo> filesSharedWithUser = fileManagementService.listFilesSharedWith(userPrincipal.getUserId());
-        Set<FileInfo> allFiles = new HashSet<>(userFiles);
-        allFiles.addAll(filesSharedWithUser);
 
         model.addAttribute("ownedFiles", userFiles);
         model.addAttribute("ownedFileCount", userFiles.size());
@@ -104,7 +102,7 @@ public class HomeController {
                 return "redirect:/home";
             }
 
-            fileManagementService.shareFile("c63d785e-2fdf-44fb-86c1-8c5e6b9d3af5", userPrincipal.getUserId(), targetUserDetails.getUserId());
+            fileManagementService.shareFile(reference, userPrincipal.getUserId(), targetUserDetails.getUserId());
 
             redirectAttributes.addFlashAttribute("successMessage",
                     "File '" + file.getFileName() + "' shared successfully with " + sharedUsername + "."
@@ -182,9 +180,15 @@ public class HomeController {
             @AuthenticationPrincipal
             UserPrincipal userPrincipal,
             @RequestParam("reference")
-            String fileReference
+            String fileReference,
+            RedirectAttributes redirectAttributes
     ) {
-        fileManagementService.deleteFile(userPrincipal.getUserId(), fileReference);
+        try {
+            fileManagementService.deleteFile(userPrincipal.getUserId(), fileReference);
+        } catch (Exception exception) {
+            System.err.println(exception);
+            redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
         return "redirect:/home";
     }
 
